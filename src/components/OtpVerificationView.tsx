@@ -254,7 +254,7 @@ export function OtpVerificationView({
       {/* Progress & Timer Banner */}
       <section className="surface-card rounded-[20px] p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] px-3 py-1 text-xs font-semibold text-[var(--surface)]">
                 <Crown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -268,6 +268,20 @@ export function OtpVerificationView({
               Once all {totalCount} members enter their individual {session.otpLength}-digit email
               OTPs, the team locks permanently into Supabase.
             </p>
+            <div
+              role="note"
+              className="inline-flex items-start gap-2 rounded-xl bg-amber-500/12 px-3 py-2 text-xs text-amber-900 ring-1 ring-inset ring-amber-600/25"
+            >
+              <AlertCircle
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700"
+                aria-hidden="true"
+              />
+              <span>
+                <strong>Check your Spam / Junk folder:</strong> OTP emails to{' '}
+                <span className="font-mono">@ptuniv.edu.in</span> commonly land in Spam instead of
+                the primary Inbox.
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
@@ -370,7 +384,8 @@ export function OtpVerificationView({
                       </label>
                       {/* Hint placed ABOVE input so mobile keyboards/autofill don't cover it */}
                       <p id={hintId} className="mt-0.5 mb-2 text-[11px] text-[var(--ink-muted)]">
-                        Check your PTU inbox (or Spam). Paste or type code.
+                        Look in your <strong>Spam / Junk folder</strong> if not in Inbox. Paste or
+                        type the {session.otpLength}-digit code.
                       </p>
 
                       <OTPInput

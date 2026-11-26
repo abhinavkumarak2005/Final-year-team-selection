@@ -214,8 +214,11 @@ export function TeamSelector({
         );
       } else {
         toast.success(
-          `Sent individual OTPs to all ${session.members.length} @ptuniv.edu.in emails via Supabase.`,
-          { id: loadingId }
+          `Sent individual OTPs to all ${session.members.length} @ptuniv.edu.in emails.`,
+          {
+            id: loadingId,
+            description: 'Ask your teammates to check their Spam / Junk folder if not in Inbox.',
+          }
         );
       }
       onSessionStarted(session);
@@ -780,6 +783,12 @@ export function TeamSelector({
                 </>
               )}
             </button>
+
+            <p className="text-center text-[11px] text-[var(--ink-muted)]">
+              Note: OTP emails to <span className="font-mono">@ptuniv.edu.in</span> often arrive in{' '}
+              <strong className="font-medium text-[var(--ink-secondary)]">Spam / Junk</strong> — tell
+              teammates to check Spam.
+            </p>
           </form>
         </section>
       </div>
