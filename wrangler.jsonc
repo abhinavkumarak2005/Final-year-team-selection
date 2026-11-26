@@ -8,6 +8,10 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://dadgdrselfyljrghxlnn.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Kekn9XOQkCRt2E3waPwRLw_YfOWTHCa"
+  },
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
