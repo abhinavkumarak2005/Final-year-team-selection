@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   createSupabaseAdmin,
-  generateSupabaseEmailOtp,
+  sendSupabaseEmailOtp,
 } from '@/lib/supabase/server';
-import { sendTeamConsentOtpEmail } from '@/lib/mailer';
 import type { CgpaGroup, Student } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-const RESEND_COOLDOWN_MS = 20_000;
+// Supabase Auth enforces a 60s cooldown between OTP sends to the same email
+const RESEND_COOLDOWN_MS = 60_000;
 
 export async function POST(request: NextRequest) {
   try {
@@ -79,58 +79,38 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const toStudent = (r: (typeof memberRows)[number]): Student => {
-      const s = r.students as {
-        sl_no: number;
-        reg_no: string;
-        name: string;
-        cgpa: number | null;
-        cgpa_display: string;
-        cgpa_group: number;
-        email: string;
-      };
-      return {
-        slNo: s.sl_no,
-        regNo: s.reg_no,
-        name: s.name,
-        cgpa: s.cgpa === null ? null : Number(s.cgpa),
-        cgpaDisplay: s.cgpa_display,
-        cgpaGroup: s.cgpa_group as CgpaGroup,
-        email: s.email,
-      };
+    const s = targetRow.students as {
+      sl_no: number;
+      reg_no: string;
+      name: string;
+      cgpa: number | null;
+      cgpa_display: string;
+      cgpa_group: number;
+      email: string;
     };
 
-    const proposedMembers = memberRows.map(toStudent);
-    const recipient = toStudent(targetRow);
-    const leader = proposedMembers.find((m) => m.regNo === sessionRow.leader_reg_no)!;
+    const recipient: Student = {
+      slNo: s.sl_no,
+      regNo: s.reg_no,
+      name: s.name,
+      cgpa: s.cgpa === null ? null : Number(s.cgpa),
+      cgpaDisplay: s.cgpa_display,
+      cgpaGroup: s.cgpa_group as CgpaGroup,
+      email: s.email,
+    };
 
-    const generated = await generateSupabaseEmailOtp(recipient.email, recipient);
-    await sendTeamConsentOtpEmail({
-      recipient,
-      otp: generated.otp,
-      leader,
-      proposedMembers,
-    });
+    await sendSupabaseEmailOtp(recipient.email, recipient);
 
     const sentAt = new Date().toISOString();
-    await Promise.all([
-      supabase
-        .from('team_otp_verifications')
-        .update({
-          otp_sent_at: sentAt,
-          supabase_user_id: generated.userId || targetRow.supabase_user_id,
-        })
-        .eq('id', targetRow.id),
-      supabase
-        .from('team_otp_sessions')
-        .update({ otp_length: generated.otpLength })
-        .eq('id', sessionId),
-    ]);
+    await supabase
+      .from('team_otp_verifications')
+      .update({ otp_sent_at: sentAt })
+      .eq('id', targetRow.id);
 
     return NextResponse.json({
       regNo,
       otpSentAt: sentAt,
-      otpLength: generated.otpLength,
+      otpLength: Number(sessionRow.otp_length || 6),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to resend OTP.';

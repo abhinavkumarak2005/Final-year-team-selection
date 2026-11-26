@@ -186,7 +186,7 @@ export function TeamSelector({
 
     setSubmitting(true);
     const loadingId = toast.loading(
-      `Generating Supabase OTPs & sending emails to ${selectedStudents.length} members...`
+      `Sending individual Supabase OTPs to ${selectedStudents.length} members...`
     );
 
     try {
@@ -214,7 +214,7 @@ export function TeamSelector({
         );
       } else {
         toast.success(
-          `Sent individual OTPs to all ${session.members.length} @ptuniv.edu.in emails via Brevo.`,
+          `Sent individual OTPs to all ${session.members.length} @ptuniv.edu.in emails via Supabase.`,
           { id: loadingId }
         );
       }
@@ -771,7 +771,7 @@ export function TeamSelector({
               {submitting ? (
                 <>
                   <Mail className="h-4 w-4 animate-pulse" aria-hidden="true" />
-                  <span>Sending OTPs via Brevo...</span>
+                  <span>Sending OTPs via Supabase...</span>
                 </>
               ) : (
                 <>

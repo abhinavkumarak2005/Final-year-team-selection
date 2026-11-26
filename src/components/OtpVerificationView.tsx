@@ -184,7 +184,7 @@ export function OtpVerificationView({
             : m
         ),
       });
-      toast.success(`Fresh OTP sent to ${member.email} via Brevo.`);
+      toast.success(`Fresh OTP sent to ${member.email} via Supabase.`);
     } catch {
       toast.error('Network error while resending OTP.');
     } finally {
@@ -300,7 +300,7 @@ export function OtpVerificationView({
             const sentAgeSec = member.otpSentAt
               ? Math.floor((nowMs - new Date(member.otpSentAt).getTime()) / 1000)
               : 999;
-            const cooldownLeft = Math.max(0, 20 - sentAgeSec);
+            const cooldownLeft = Math.max(0, 60 - sentAgeSec);
             const inputId = `otp-${member.regNo}`;
             const hintId = `otp-hint-${member.regNo}`;
             const errId = `otp-err-${member.regNo}`;
@@ -370,7 +370,7 @@ export function OtpVerificationView({
                       </label>
                       {/* Hint placed ABOVE input so mobile keyboards/autofill don't cover it */}
                       <p id={hintId} className="mt-0.5 mb-2 text-[11px] text-[var(--ink-muted)]">
-                        Sent from noreply@zephyrptu.site. Paste or type code.
+                        Check your PTU inbox (or Spam). Paste or type code.
                       </p>
 
                       <OTPInput

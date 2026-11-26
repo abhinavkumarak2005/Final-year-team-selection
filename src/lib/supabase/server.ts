@@ -159,23 +159,22 @@ export async function fetchRosterAndTeams(): Promise<{
   return { students, teams, takenRegNos };
 }
 
-export async function generateSupabaseEmailOtp(
+export async function sendSupabaseEmailOtp(
   email: string,
   student: Student
-): Promise<{ userId: string; otp: string; otpLength: number }> {
+): Promise<void> {
   const url = getEnv('NEXT_PUBLIC_SUPABASE_URL');
-  const secretKey = getEnv('SUPABASE_SECRET_KEY');
+  const publishableKey = getEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 
-  const response = await fetch(`${url}/auth/v1/admin/generate_link`, {
+  const response = await fetch(`${url}/auth/v1/otp`, {
     method: 'POST',
     headers: {
-      apikey: secretKey,
-      Authorization: `Bearer ${secretKey}`,
+      apikey: publishableKey,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      type: 'magiclink',
       email,
+      create_user: true,
       data: {
         reg_no: student.regNo,
         name: student.name,
@@ -186,23 +185,15 @@ export async function generateSupabaseEmailOtp(
     cache: 'no-store',
   });
 
-  const payload = await response.json();
   if (!response.ok) {
-    throw new Error(payload?.msg || payload?.message || 'Failed to generate Supabase OTP.');
+    const payload = await response.json().catch(() => null);
+    throw new Error(
+      payload?.msg ||
+        payload?.error_description ||
+        payload?.message ||
+        'Failed to send OTP via Supabase Auth.'
+    );
   }
-
-  const otp = String(payload?.email_otp || payload?.properties?.email_otp || '').trim();
-  const userId = String(payload?.id || payload?.user?.id || '');
-
-  if (!otp) {
-    throw new Error('Supabase did not return an email OTP code.');
-  }
-
-  return {
-    userId,
-    otp,
-    otpLength: otp.length,
-  };
 }
 
 export async function verifySupabaseEmailOtp(

@@ -3,13 +3,14 @@ import {
   createSupabaseAdmin,
   ensureStudentsSeeded,
   fetchRosterAndTeams,
-  generateSupabaseEmailOtp,
+  sendSupabaseEmailOtp,
 } from '@/lib/supabase/server';
-import { createBrevoTransporter, sendTeamConsentOtpEmail } from '@/lib/mailer';
 import { ENFORCE_DISTINCT_CGPA_GROUPS, validateTeamSelection } from '@/lib/team-rules';
 import type { ActiveOtpSession, OtpMemberState, Student } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+
+const DEFAULT_OTP_LENGTH = 6;
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,7 +57,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const leader = studentMap.get(leaderRegNo)!;
     const supabase = createSupabaseAdmin();
 
     // Create pending OTP session
@@ -65,6 +65,7 @@ export async function POST(request: NextRequest) {
       .insert({
         leader_reg_no: leaderRegNo,
         status: 'pending',
+        otp_length: DEFAULT_OTP_LENGTH,
       })
       .select('*')
       .single();
@@ -96,55 +97,28 @@ export async function POST(request: NextRequest) {
       throw new Error(verInsertErr.message);
     }
 
-    let resolvedOtpLength = 6;
-    const memberStates: OtpMemberState[] = [];
-    const transporter = createBrevoTransporter(true);
-
-    try {
-      for (const member of orderedMembers) {
+    // Trigger Supabase OTP emails in parallel using the configured Supabase SMTP & template
+    const memberStates: OtpMemberState[] = await Promise.all(
+      orderedMembers.map(async (member) => {
         let sentAt: string | null = null;
         let deliveryError: string | null = null;
-        let userId: string | null = null;
 
         try {
-          const generated = await generateSupabaseEmailOtp(member.email, member);
-          resolvedOtpLength = generated.otpLength;
-          userId = generated.userId || null;
-
-          const mailResult = await sendTeamConsentOtpEmail({
-            recipient: member,
-            otp: generated.otp,
-            leader,
-            proposedMembers: orderedMembers,
-            transporter,
-          });
-
-          console.info(
-            `[OTP Sent] to=${member.email} len=${generated.otpLength} msgId=${mailResult.messageId}`
-          );
-
+          await sendSupabaseEmailOtp(member.email, member);
           sentAt = new Date().toISOString();
 
           await supabase
             .from('team_otp_verifications')
-            .update({
-              otp_sent_at: sentAt,
-              supabase_user_id: userId,
-            })
+            .update({ otp_sent_at: sentAt })
             .eq('session_id', sessionRow.id)
             .eq('reg_no', member.regNo);
-
-          await supabase
-            .from('team_otp_sessions')
-            .update({ otp_length: resolvedOtpLength })
-            .eq('id', sessionRow.id);
         } catch (err) {
           deliveryError =
-            err instanceof Error ? err.message : 'Failed to send OTP email via Brevo.';
-          console.error(`[OTP Error] to=${member.email}:`, deliveryError);
+            err instanceof Error ? err.message : 'Failed to send OTP via Supabase.';
+          console.error(`[Supabase OTP Error] to=${member.email}:`, deliveryError);
         }
 
-        memberStates.push({
+        return {
           regNo: member.regNo,
           name: member.name,
           email: member.email,
@@ -153,20 +127,18 @@ export async function POST(request: NextRequest) {
           isLeader: member.regNo === leaderRegNo,
           otpSentAt: sentAt,
           verifiedAt: null,
-          otpLength: resolvedOtpLength,
+          otpLength: DEFAULT_OTP_LENGTH,
           deliveryError,
-        });
-      }
-    } finally {
-      transporter.close();
-    }
+        };
+      })
+    );
 
     const session: ActiveOtpSession = {
       sessionId: sessionRow.id,
       leaderRegNo,
       status: 'pending',
       expiresAt: sessionRow.expires_at,
-      otpLength: resolvedOtpLength,
+      otpLength: DEFAULT_OTP_LENGTH,
       members: memberStates,
     };
 

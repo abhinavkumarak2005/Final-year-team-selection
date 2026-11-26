@@ -1,5 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { CSE_A_STUDENTS } from '@/data/students';
 import { ensureStudentsSeeded, fetchRosterAndTeams } from '@/lib/supabase/server';
 import type { CgpaGroup, DashboardBootstrapResponse, Student } from '@/lib/types';
@@ -34,17 +32,10 @@ function buildStats(
 export async function loadDashboardData(): Promise<DashboardBootstrapResponse> {
   const seedResult = await ensureStudentsSeeded();
   if (seedResult.setupRequired) {
-    let schemaSql = '';
-    try {
-      schemaSql = await readFile(path.join(process.cwd(), 'supabase', 'schema.sql'), 'utf8');
-    } catch {
-      schemaSql = '';
-    }
-
     return {
       setupRequired: true,
       setupError: seedResult.setupError,
-      schemaSql,
+      schemaSql: '-- Run the SQL script from supabase/schema.sql in your Supabase SQL Editor.',
       students: CSE_A_STUDENTS,
       teams: [],
       takenRegNos: {},
