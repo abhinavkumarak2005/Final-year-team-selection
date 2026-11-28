@@ -230,3 +230,17 @@ export async function verifySupabaseEmailOtp(
     userId: payload?.user?.id,
   };
 }
+
+/**
+ * Translates legacy Supabase CGPA-group constraint/RPC errors into a clear migration instruction.
+ */
+export function formatGroupConstraintError(message: string): string {
+  if (
+    /team_otp_verifications_session_id_cgpa_group_key|team_members_team_id_cgpa_group_key|different CGPA groups|confirm_team_from_session/i.test(
+      message
+    )
+  ) {
+    return 'Supabase still enforces the old CGPA group rule. Run supabase/waive_group_rule.sql once in Supabase Dashboard → SQL Editor.';
+  }
+  return message;
+}

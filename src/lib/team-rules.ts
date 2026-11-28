@@ -6,14 +6,12 @@ export const MAX_TEAM_SIZE = 3;
 /**
  * CGPA Group Diversity Rule Switch
  * --------------------------------
- * - Set to `true` (default): Every member in a batch must come from a different CGPA group.
- * - Set to `false` at the end of team formation to waive the group rule so remaining students
- *   can form 2–3 member teams from any CGPA group (including all 3 from the same group).
- *
- * You can also override this at runtime without rebuilding via `NEXT_PUBLIC_WAIVE_GROUP_RULE=true`.
+ * - Set to `false` (default): Any 2–3 unassigned students can form a team regardless of CGPA group.
+ * - Set to `true` (or `NEXT_PUBLIC_ENFORCE_DISTINCT_CGPA_GROUPS=true`) to require every member in
+ *   a batch to come from a different CGPA group.
  */
 export const ENFORCE_DISTINCT_CGPA_GROUPS =
-  process.env.NEXT_PUBLIC_WAIVE_GROUP_RULE === 'true' ? false : true;
+  process.env.NEXT_PUBLIC_ENFORCE_DISTINCT_CGPA_GROUPS === 'true';
 
 export interface GroupMeta {
   group: CgpaGroup;

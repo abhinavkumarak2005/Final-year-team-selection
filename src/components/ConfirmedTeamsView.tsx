@@ -5,6 +5,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import NumberFlow from '@number-flow/react';
 import { ArrowLeft, Crown, Plus, Search, ShieldCheck, Users } from 'lucide-react';
 import { GroupBadge } from '@/components/GroupBadge';
+import { ENFORCE_DISTINCT_CGPA_GROUPS } from '@/lib/team-rules';
 import type { ConfirmedTeam, Student } from '@/lib/types';
 
 interface ConfirmedTeamsViewProps {
@@ -152,7 +153,9 @@ export function ConfirmedTeamsView({
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--ink-muted)]">
               {teams.length === 0
-                ? 'Be the first batch to team up! Open Select a Team, choose 2–3 classmates from distinct CGPA groups, assign the leader, and verify via email OTP.'
+                ? ENFORCE_DISTINCT_CGPA_GROUPS
+                  ? 'Be the first batch to team up! Open Select a Team, choose 2–3 classmates from distinct CGPA groups, assign the leader, and verify via email OTP.'
+                  : 'Be the first batch to team up! Open Select a Team, choose any 2–3 classmates, assign the leader, and verify via email OTP.'
                 : 'Try searching with a different student name, register number, or team number.'}
             </p>
             {teams.length === 0 && (

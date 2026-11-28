@@ -3,6 +3,7 @@ import {
   createSupabaseAdmin,
   ensureStudentsSeeded,
   fetchRosterAndTeams,
+  formatGroupConstraintError,
   sendSupabaseEmailOtp,
 } from '@/lib/supabase/server';
 import { ENFORCE_DISTINCT_CGPA_GROUPS, validateTeamSelection } from '@/lib/team-rules';
@@ -94,7 +95,11 @@ export async function POST(request: NextRequest) {
       .insert(verificationRows);
 
     if (verInsertErr) {
-      throw new Error(verInsertErr.message);
+      await supabase.from('team_otp_sessions').delete().eq('id', sessionRow.id);
+      return NextResponse.json(
+        { error: formatGroupConstraintError(verInsertErr.message) },
+        { status: 409 }
+      );
     }
 
     // Trigger Supabase OTP emails in parallel using the configured Supabase SMTP & template

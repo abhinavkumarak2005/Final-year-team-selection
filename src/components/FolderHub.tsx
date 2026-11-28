@@ -33,8 +33,9 @@ export function FolderHub({
             Team Formation Workspace
           </h1>
           <p className="mt-3 text-base text-[var(--ink-secondary)]">
-            Form balanced 2–3 member project teams across CGPA tiers. Every member confirms consent
-            via an individual OTP sent to their{' '}
+            {ENFORCE_DISTINCT_CGPA_GROUPS
+              ? 'Form balanced 2–3 member project teams across CGPA tiers. Every member confirms consent via an individual OTP sent to their '
+              : 'Form 2–3 member project teams with any classmates in the section. Every member confirms consent via an individual OTP sent to their '}
             <code className="rounded-md bg-[var(--surface-muted)] px-1.5 py-0.5 text-[13px] font-medium text-[var(--ink)]">
               @ptuniv.edu.in
             </code>{' '}
@@ -99,8 +100,9 @@ export function FolderHub({
                 Select a Team
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Pick 2 or 3 unassigned classmates from different CGPA groups, identify who you are
-                as the Team Leader, and verify everyone via email OTP.
+                {ENFORCE_DISTINCT_CGPA_GROUPS
+                  ? 'Pick 2 or 3 unassigned classmates from different CGPA groups, identify who you are as the Team Leader, and verify everyone via email OTP.'
+                  : 'Pick any 2 or 3 unassigned classmates, identify who you are as the Team Leader, and verify everyone via email OTP.'}
               </p>
             </div>
 
@@ -203,7 +205,7 @@ export function FolderHub({
                 <span>
                   {ENFORCE_DISTINCT_CGPA_GROUPS
                     ? 'All members from different CGPA groups (no duplicate group)'
-                    : 'Group rule waived — members may come from any CGPA group'}
+                    : 'Any CGPA group combination allowed'}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">

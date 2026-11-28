@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseAdmin, verifySupabaseEmailOtp } from '@/lib/supabase/server';
+import {
+  createSupabaseAdmin,
+  formatGroupConstraintError,
+  verifySupabaseEmailOtp,
+} from '@/lib/supabase/server';
 import { ENFORCE_DISTINCT_CGPA_GROUPS } from '@/lib/team-rules';
 import type { ActiveOtpSession, CgpaGroup, OtpMemberState } from '@/lib/types';
 
@@ -146,7 +150,10 @@ export async function POST(request: NextRequest) {
       );
 
       if (rpcErr) {
-        return NextResponse.json({ error: rpcErr.message }, { status: 409 });
+        return NextResponse.json(
+          { error: formatGroupConstraintError(rpcErr.message) },
+          { status: 409 }
+        );
       }
 
       confirmedTeam = {

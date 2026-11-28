@@ -84,11 +84,11 @@ create policy "Public read team_members"
   using (true);
 
 -- Atomic confirmation RPC executed strictly from the server with the secret key.
--- p_enforce_distinct_groups defaults to true; set to false via ENFORCE_DISTINCT_CGPA_GROUPS in code to waive.
+-- p_enforce_distinct_groups defaults to false; pass true to require distinct CGPA groups.
 drop function if exists public.confirm_team_from_session(uuid);
 create or replace function public.confirm_team_from_session(
   p_session_id uuid,
-  p_enforce_distinct_groups boolean default true
+  p_enforce_distinct_groups boolean default false
 )
 returns jsonb
 language plpgsql

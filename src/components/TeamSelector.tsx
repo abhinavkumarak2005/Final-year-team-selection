@@ -248,7 +248,7 @@ export function TeamSelector({
             <p className="text-xs text-[var(--ink-muted)]">
               {ENFORCE_DISTINCT_CGPA_GROUPS
                 ? 'Step 1 of 2 · Pick 2–3 students from distinct CGPA groups and mark who you are'
-                : 'Step 1 of 2 · Group rule waived — pick any 2–3 unassigned students and mark who you are'}
+                : 'Step 1 of 2 · Pick any 2–3 unassigned students and mark who you are'}
             </p>
           </div>
         </div>
@@ -748,7 +748,7 @@ export function TeamSelector({
                 <span>
                   {ENFORCE_DISTINCT_CGPA_GROUPS
                     ? 'Distinct CGPA groups across all selected members'
-                    : 'CGPA group rule waived — any group combination allowed'}
+                    : 'Any CGPA group combination allowed'}
                 </span>
               </li>
               <li

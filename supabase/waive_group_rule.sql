@@ -1,5 +1,5 @@
--- Run this once in Supabase SQL Editor ONLY when you are ready at the end
--- to waive the distinct CGPA group rule (after setting ENFORCE_DISTINCT_CGPA_GROUPS = false in src/lib/team-rules.ts).
+-- Run this once in Supabase Dashboard -> SQL Editor to remove the old distinct-CGPA-group
+-- table constraints and update confirm_team_from_session so 2-3 members can share any CGPA group.
 -- Safe to run on an active database: preserves all existing teams and students.
 
 alter table public.team_members
@@ -12,7 +12,7 @@ drop function if exists public.confirm_team_from_session(uuid);
 
 create or replace function public.confirm_team_from_session(
   p_session_id uuid,
-  p_enforce_distinct_groups boolean default true
+  p_enforce_distinct_groups boolean default false
 )
 returns jsonb
 language plpgsql
